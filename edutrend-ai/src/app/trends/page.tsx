@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   TrendingUp,
   Search,
@@ -11,6 +11,19 @@ import {
   ExternalLink,
   ChevronDown,
 } from "lucide-react";
+
+interface Trend {
+  id: number;
+  title: string;
+  category: string;
+  growth: number;
+  popularity: number;
+  description: string;
+  skills: string[];
+  timeframe: string;
+  sources: string[];
+  learningPath?: string;
+}
 
 const categories = [
   "All",
@@ -23,7 +36,7 @@ const categories = [
   "Blockchain",
 ];
 
-const trends = [
+const initialTrends: Trend[] = [
   {
     id: 1,
     title: "Generative AI & Large Language Models",
@@ -31,135 +44,128 @@ const trends = [
     growth: 340,
     popularity: 98,
     description:
-      "LLMs like GPT-5 and Llama 3 are revolutionizing how we interact with technology. Courses related to building, fine-tuning, and deploying LLMs are seeing unprecedented demand.",
+      "LLMs are transforming how products and workflows are built; AI skills continue to lead demand.",
     skills: ["Python", "PyTorch", "Transformers", "LangChain", "MLOps"],
     timeframe: "6 months",
     sources: ["Coursera", "Udemy", "LinkedIn Jobs"],
+    learningPath: "ai-ml",
   },
   {
     id: 2,
-    title: "AI Agents & Autonomous Systems",
-    category: "AI/ML",
-    growth: 280,
-    popularity: 94,
+    title: "Blockchain & Web3 Developer",
+    category: "Blockchain",
+    growth: 172,
+    popularity: 84,
     description:
-      "Multi-agent frameworks like AutoGen, CrewAI, and LangChain Agents are enabling autonomous AI workflows. Demand for agent engineers is skyrocketing.",
-    skills: ["LangChain", "AutoGen", "CrewAI", "Python", "API Design"],
-    timeframe: "3 months",
-    sources: ["GitHub Trending", "Job Portals", "Research Papers"],
+      "Blockchain and smart contracts remain a high-impact trend when combined with AI and security engineering.",
+    skills: ["Solidity", "Rust", "Smart Contracts", "Web3.js", "Security"],
+    timeframe: "4 months",
+    sources: ["GitHub", "CoinDesk", "Developer Docs"],
+    learningPath: "ai-ml",
   },
   {
     id: 3,
-    title: "RAG (Retrieval-Augmented Generation)",
-    category: "AI/ML",
-    growth: 210,
-    popularity: 91,
+    title: "Data Engineering & Modern Data Stack",
+    category: "Data Science",
+    growth: 155,
+    popularity: 92,
     description:
-      "RAG systems that combine vector databases with LLMs for grounded, factual responses are becoming essential in enterprise AI.",
-    skills: ["ChromaDB", "Pinecone", "LangChain", "Embeddings", "Python"],
-    timeframe: "4 months",
-    sources: ["Tech Blogs", "Coursera", "Company Postings"],
+      "Data engineering and modern analytics pipelines are high-demand skills for enterprise AI.",
+    skills: ["SQL", "dbt", "Airflow", "Snowflake", "Python"],
+    timeframe: "5 months",
+    sources: ["Medium", "Data Council", "LinkedIn"],
+    learningPath: "data",
   },
   {
     id: 4,
-    title: "Edge Computing & IoT Intelligence",
-    category: "Cloud",
-    growth: 145,
-    popularity: 78,
-    description:
-      "Processing data at the edge is becoming crucial for real-time applications. IoT and edge-native architectures are growing rapidly.",
-    skills: ["AWS IoT", "TensorFlow Lite", "Docker", "Kubernetes", "MQTT"],
-    timeframe: "6 months",
-    sources: ["AWS Blog", "IEEE", "edX"],
-  },
-  {
-    id: 5,
     title: "Full-Stack AI Applications",
     category: "Web Dev",
     growth: 175,
     popularity: 85,
     description:
-      "Building end-to-end AI-powered web apps using Next.js, FastAPI, and LLM APIs is a hot skill in the market.",
+      "Building AI-powered web applications end-to-end is an essential modern skill set.",
     skills: ["Next.js", "React", "FastAPI", "OpenAI API", "Tailwind CSS"],
     timeframe: "3 months",
     sources: ["Vercel Blog", "Udemy", "Stack Overflow"],
+    learningPath: "fullstack",
+  },
+  {
+    id: 5,
+    title: "Cloud & DevOps Automation",
+    category: "Cloud",
+    growth: 148,
+    popularity: 81,
+    description:
+      "Cloud automation, CI/CD pipelines, and infrastructure as code continue to grow across startups and enterprises.",
+    skills: ["Docker", "Kubernetes", "Terraform", "AWS", "CI/CD"],
+    timeframe: "5 months",
+    sources: ["AWS Blog", "HashiCorp", "DevOps.com"],
+    learningPath: "cloud",
   },
   {
     id: 6,
-    title: "Data Engineering & Modern Data Stack",
-    category: "Data Science",
-    growth: 155,
-    popularity: 82,
-    description:
-      "Modern data platforms using dbt, Snowflake, and Apache Spark are reshaping how organizations handle data.",
-    skills: ["dbt", "Snowflake", "Apache Spark", "SQL", "Airflow"],
-    timeframe: "5 months",
-    sources: ["Medium", "Data Council", "LinkedIn"],
-  },
-  {
-    id: 7,
-    title: "Zero Trust Security Architecture",
+    title: "Zero Trust & Cloud Security",
     category: "Cybersecurity",
     growth: 130,
-    popularity: 76,
+    popularity: 83,
     description:
-      "With increasing cyber threats, zero trust models are being adopted enterprise-wide. Security certifications are in high demand.",
-    skills: [
-      "Identity Management",
-      "Network Security",
-      "SIEM",
-      "Python",
-      "Cloud Security",
-    ],
+      "Zero trust security and cloud incident response are top priorities for modern organizations.",
+    skills: ["IAM", "SIEM", "Network Security", "Cloud Security", "Pen Testing"],
     timeframe: "6 months",
-    sources: ["NIST", "Gartner", "Cybersecurity Ventures"],
-  },
-  {
-    id: 8,
-    title: "Cross-Platform Mobile with Flutter",
-    category: "Mobile",
-    growth: 95,
-    popularity: 70,
-    description:
-      "Flutter continues to grow as the preferred cross-platform framework for building beautiful native apps from a single codebase.",
-    skills: ["Dart", "Flutter", "Firebase", "REST APIs", "State Management"],
-    timeframe: "4 months",
-    sources: ["Flutter Dev", "Google I/O", "Udemy"],
+    sources: ["NIST", "Gartner", "SANS"],
+    learningPath: "security",
   },
 ];
 
 export default function TrendsPage() {
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [trends, setTrends] = useState<Trend[]>(initialTrends);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortBy, setSortBy] = useState<"growth" | "popularity">("growth");
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const filtered = trends
-    .filter(
-      (t) =>
-        (selectedCategory === "All" || t.category === selectedCategory) &&
-        (searchQuery === "" ||
-          t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          t.skills.some((s) =>
-            s.toLowerCase().includes(searchQuery.toLowerCase()),
-          )),
-    )
+  useEffect(() => {
+    const fetchTrends = async () => {
+      try {
+        const r = await fetch("/api/trends");
+        if (!r.ok) throw new Error(`Status ${r.status}`);
+        const data = await r.json();
+        if (Array.isArray(data)) setTrends(data);
+      } catch (e) {
+        console.error(e);
+        setError("Could not load live trends; using sample trends.");
+      }
+    };
+    fetchTrends();
+  }, []);
+
+  const filteredTrends = trends
+    .filter((t) => selectedCategory === "All" || t.category === selectedCategory)
+    .filter((t) => {
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        t.title.toLowerCase().includes(q) ||
+        t.description.toLowerCase().includes(q) ||
+        t.skills.some((s) => s.toLowerCase().includes(q))
+      );
+    })
     .sort((a, b) => b[sortBy] - a[sortBy]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2">
           Trend <span className="text-primary-light">Explorer</span>
         </h1>
         <p className="text-muted">
-          Discover emerging educational trends powered by real-time data from
-          learning platforms and job markets.
+          Discover emerging educational trends with real-time and curated insights.
         </p>
       </div>
 
-      {/* Search & Filters */}
+      {error && <div className="mb-4 text-warning">{error}</div>}
+
       <div className="flex flex-col md:flex-row gap-4 mb-6">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
@@ -180,8 +186,7 @@ export default function TrendsPage() {
                 : "bg-surface border border-primary/10 text-muted hover:text-foreground"
             }`}
           >
-            <TrendingUp className="w-4 h-4" />
-            Growth
+            <TrendingUp className="w-4 h-4" /> Growth
           </button>
           <button
             onClick={() => setSortBy("popularity")}
@@ -191,13 +196,11 @@ export default function TrendsPage() {
                 : "bg-surface border border-primary/10 text-muted hover:text-foreground"
             }`}
           >
-            <Flame className="w-4 h-4" />
-            Popularity
+            <Flame className="w-4 h-4" /> Popularity
           </button>
         </div>
       </div>
 
-      {/* Category Filters */}
       <div className="flex flex-wrap gap-2 mb-8">
         <Filter className="w-4 h-4 text-muted mt-1.5" />
         {categories.map((cat) => (
@@ -215,95 +218,70 @@ export default function TrendsPage() {
         ))}
       </div>
 
-      {/* Trend Cards */}
       <div className="space-y-4">
-        {filtered.map((trend) => (
-          <div
-            key={trend.id}
-            className="gradient-card rounded-xl border border-primary/10 overflow-hidden"
-          >
-            <div
-              className="p-5 cursor-pointer"
-              onClick={() =>
-                setExpandedId(expandedId === trend.id ? null : trend.id)
-              }
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-1">
-                    <h3 className="font-semibold text-lg">{trend.title}</h3>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary-light border border-primary/20">
-                      {trend.category}
-                    </span>
+        {filteredTrends.length === 0 ? (
+          <div className="rounded-xl border border-primary/10 bg-surface p-6 text-center text-muted">
+            No trends found.
+          </div>
+        ) : (
+          filteredTrends.map((trend) => (
+            <div key={trend.id} className="gradient-card rounded-xl border border-primary/10 overflow-hidden">
+              <div className="p-5 cursor-pointer" onClick={() => setExpandedId(expandedId === trend.id ? null : trend.id)}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-1">
+                      <h3 className="font-semibold text-lg">{trend.title}</h3>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary-light border border-primary/20">
+                        {trend.category}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-4 text-sm text-muted">
+                      <span className="flex items-center gap-1 text-success"><ArrowUp className="w-3 h-3" />+{trend.growth}% growth</span>
+                      <span className="flex items-center gap-1"><Flame className="w-3 h-3 text-warning" />{trend.popularity}/100 popularity</span>
+                      <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{trend.timeframe}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-4 text-sm text-muted">
-                    <span className="flex items-center gap-1 text-success">
-                      <ArrowUp className="w-3 h-3" />+{trend.growth}% growth
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Flame className="w-3 h-3 text-warning" />
-                      {trend.popularity}/100 popularity
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {trend.timeframe}
-                    </span>
+                  <ChevronDown className={`w-5 h-5 text-muted transition-transform ${expandedId === trend.id ? "rotate-180" : ""}`} />
+                </div>
+              </div>
+              {expandedId === trend.id && (
+                <div className="overflow-hidden">
+                  <div className="px-5 pb-5 pt-1 border-t border-primary/10">
+                    <p className="text-sm text-muted mb-4">{trend.description}</p>
+                    <div className="mb-3">
+                      <span className="text-xs text-muted uppercase tracking-wide">Key Skills</span>
+                      <div className="flex flex-wrap gap-2 mt-1.5">
+                        {trend.skills.map((skill) => (
+                          <span key={skill} className="text-xs px-2.5 py-1 rounded-lg bg-primary/10 text-primary-light border border-primary/15">{skill}</span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <span className="text-xs text-muted uppercase tracking-wide">Data Sources</span>
+                      <div className="flex flex-wrap gap-2 mt-1.5">
+                        {trend.sources.map((src) => (
+                          <span key={src} className="text-xs px-2.5 py-1 rounded-lg bg-surface-light/50 text-muted flex items-center gap-1">
+                            <ExternalLink className="w-3 h-3" />
+                            {src}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    {trend.learningPath && (
+                      <div className="mt-3 text-sm">
+                        <a
+                          href={`/learning-path?path=${trend.learningPath}`}
+                          className="text-primary-light hover:text-primary underline"
+                        >
+                          View recommended learning path
+                        </a>
+                      </div>
+                    )}
                   </div>
                 </div>
-                <ChevronDown
-                  className={`w-5 h-5 text-muted transition-transform ${
-                    expandedId === trend.id ? "rotate-180" : ""
-                  }`}
-                />
-              </div>
+              )}
             </div>
-
-            {expandedId === trend.id && (
-              <div className="overflow-hidden">
-                <div className="px-5 pb-5 pt-1 border-t border-primary/10">
-                  <p className="text-sm text-muted mb-4">{trend.description}</p>
-                  <div className="mb-3">
-                    <span className="text-xs text-muted uppercase tracking-wide">
-                      Key Skills
-                    </span>
-                    <div className="flex flex-wrap gap-2 mt-1.5">
-                      {trend.skills.map((skill) => (
-                        <span
-                          key={skill}
-                          className="text-xs px-2.5 py-1 rounded-lg bg-primary/10 text-primary-light border border-primary/15"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <span className="text-xs text-muted uppercase tracking-wide">
-                      Data Sources
-                    </span>
-                    <div className="flex flex-wrap gap-2 mt-1.5">
-                      {trend.sources.map((src) => (
-                        <span
-                          key={src}
-                          className="text-xs px-2.5 py-1 rounded-lg bg-surface-light/50 text-muted flex items-center gap-1"
-                        >
-                          <ExternalLink className="w-3 h-3" />
-                          {src}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
-
-        {filtered.length === 0 && (
-          <div className="text-center py-16 text-muted">
-            <Search className="w-12 h-12 mx-auto mb-4 opacity-30" />
-            <p>No trends found matching your criteria.</p>
-          </div>
+          ))
         )}
       </div>
     </div>

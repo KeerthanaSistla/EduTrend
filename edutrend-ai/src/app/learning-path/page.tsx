@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Route,
   CheckCircle2,
@@ -271,7 +272,38 @@ const paths = [
 ];
 
 export default function LearningPathPage() {
-  const [selectedPath, setSelectedPath] = useState(paths[0]);
+  const searchParams = useSearchParams();
+  const defaultPathId = searchParams.get("path");
+  const defaultPath = paths.find((p) => p.id === defaultPathId) ?? paths[0];
+  const [selectedPath, setSelectedPath] = useState(defaultPath);
+  const [startedPaths, setStartedPaths] = useState<Record<string, boolean>>({
+    [defaultPath.id]: true,
+  });
+
+  useEffect(() => {
+    const pathParam = searchParams.get("path");
+    if (pathParam) {
+      const p = paths.find((item) => item.id === pathParam);
+      if (p) setSelectedPath(p);
+    }
+  }, [searchParams]);
+
+  const isStarted = startedPaths[selectedPath.id] ?? false;
+  const completedCount = selectedPath.modules.filter(
+    (m) => m.status === "completed",
+  ).length;
+  const progress = isStarted
+    ? Math.round((completedCount / selectedPath.modules.length) * 100)
+    : 0;
+
+  const handleStartPath = (pathId: string) => {
+    setStartedPaths((prev) => ({ ...prev, [pathId]: true }));
+  };
+
+  const navModule = (modTitle: string, status: string) => {
+    if (status === "locked") return;
+    window.alert(`Opening module: ${modTitle}`);
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -394,32 +426,27 @@ export default function LearningPathPage() {
 
           {/* Progress Bar */}
           <div className="mb-6">
-            <div className="flex justify-between items-center mb-2">
+            <div className="flex items-center justify-between mb-2 gap-2">
               <span className="text-sm font-medium">Overall Progress</span>
-              <span className="text-sm text-primary-light">
-                {Math.round(
-                  (selectedPath.modules.filter((m) => m.status === "completed")
-                    .length /
-                    selectedPath.modules.length) *
-                    100,
-                )}
-                %
+              <span className="text-xs text-muted">
+                {isStarted ? "Tracking started" : "Start path to track progress"}
               </span>
+              <span className="text-sm text-primary-light">{progress}%</span>
             </div>
             <div className="w-full h-2 bg-surface-light rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full gradient-primary transition-all duration-500"
-                style={{
-                  width: `${
-                    (selectedPath.modules.filter(
-                      (m) => m.status === "completed",
-                    ).length /
-                      selectedPath.modules.length) *
-                    100
-                  }%`,
-                }}
+                style={{ width: `${progress}%` }}
               />
             </div>
+            {!isStarted && (
+              <button
+                className="mt-3 px-3 py-1.5 rounded-lg text-xs border border-primary/30 text-primary-light bg-primary/10"
+                onClick={() => handleStartPath(selectedPath.id)}
+              >
+                Start this path to unlock module progress
+              </button>
+            )}
           </div>
 
           {/* Module List */}
@@ -462,6 +489,19 @@ export default function LearningPathPage() {
                     Completed
                   </span>
                 )}
+                <button
+                  onClick={() => navModule(mod.title, mod.status)}
+                  disabled={!isStarted || mod.status === "locked"}
+                  className={`text-xs px-2.5 py-1 rounded-lg transition ${
+                    !isStarted || mod.status === "locked"
+                      ? "bg-surface border border-primary/10 text-muted cursor-not-allowed"
+                      : "bg-primary/10 text-primary-light border border-primary/20 hover:bg-primary/20"
+                  }`}
+                >
+                  {mod.status === "locked" || !isStarted
+                    ? "Start path to unlock"
+                    : "Open module"}
+                </button>
               </div>
             ))}
           </div>

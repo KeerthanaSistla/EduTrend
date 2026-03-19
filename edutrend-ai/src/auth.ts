@@ -1,12 +1,33 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import GitHub from "next-auth/providers/github";
+import LinkedIn from "next-auth/providers/linkedin";
+import Apple from "next-auth/providers/apple";
 import Credentials from "next-auth/providers/credentials";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
-    Google,
-    GitHub,
+    Google({
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+    }),
+    GitHub({
+      clientId: process.env.GITHUB_CLIENT_ID || "",
+      clientSecret: process.env.GITHUB_CLIENT_SECRET || "",
+    }),
+    LinkedIn({
+      clientId: process.env.LINKEDIN_CLIENT_ID || "",
+      clientSecret: process.env.LINKEDIN_CLIENT_SECRET || "",
+    }),
+    Apple({
+      clientId: process.env.APPLE_CLIENT_ID || "",
+      clientSecret: {
+        appleId: process.env.APPLE_ID || "",
+        teamId: process.env.APPLE_TEAM_ID || "",
+        privateKey: process.env.APPLE_PRIVATE_KEY || "",
+        keyId: process.env.APPLE_KEY_ID || "",
+      },
+    }),
     Credentials({
       name: "Email",
       credentials: {
@@ -30,6 +51,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   pages: {
     signIn: "/login",
   },
+  secret: process.env.NEXTAUTH_SECRET || "dev-secret",
   callbacks: {
     async session({ session, token }) {
       if (session.user && token.sub) {
@@ -38,4 +60,5 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return session;
     },
   },
+  debug: process.env.NODE_ENV === "development",
 });

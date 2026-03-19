@@ -154,10 +154,23 @@ Want me to create a learning path for any of these careers?`,
 **Verdict:** If you prefer **building products**, go AI Engineering. If you prefer **extracting insights**, go Data Science. The highest-paid professionals often combine both.
 
 Shall I create a personalized path based on your preference?`,
+  blockchain: `Blockchain demand remains strong for token economies, smart contracts, and blockchain infrastructure. In 2026, companies are hiring for:
+
+- Smart contract developers (Solidity/Rust)
+- Layer 1/2 infrastructure engineers
+- Web3 data analysts and security auditors
+
+For real growth and adoption, combine Web3 fundamentals with AI integration (e.g., tokenized AI pipelines) and keep practicing security-first development.`,
 };
 
 function getAIResponse(userMessage: string): string {
   const lower = userMessage.toLowerCase();
+  if (
+    lower.includes("blockchain") ||
+    lower.includes("web3") ||
+    lower.includes("smart contract")
+  )
+    return aiResponses.blockchain;
   if (
     lower.includes("trending") ||
     lower.includes("top") ||
@@ -177,6 +190,17 @@ function getAIResponse(userMessage: string): string {
     lower.includes("highest")
   )
     return aiResponses.career;
+  if (
+    lower.includes("growth") ||
+    lower.includes("popularity") ||
+    lower.includes("demand")
+  )
+    return (`Great question! For growth and popularity trends, focus on AI agents, RAG, and blockchain integration.
+
+1) Growth: AI/ML, RAG, AI Agents, and data engineering show the strongest growth rates.
+2) Popularity: LLM apps, cloud-native AI, and low-code AI tools have the highest adoption.
+
+Action: Pick one high-growth skill and execute a project that combines trends (e.g. AI + blockchain + automation).`);
   if (
     lower.includes("compare") ||
     lower.includes("vs") ||
@@ -220,17 +244,34 @@ export default function AIMentorPage() {
     setInput("");
     setIsTyping(true);
 
-    // Simulate AI thinking
-    setTimeout(() => {
+    // Call backend RAG endpoint
+    const getAssistantResponse = async () => {
+      try {
+        const res = await fetch("/api/mentor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: message }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          return data.answer;
+        }
+      } catch (err) {
+        console.error("mentor API error", err);
+      }
+      return getAIResponse(message);
+    };
+
+    getAssistantResponse().then((answer) => {
       const aiMsg: Message = {
         id: messages.length + 1,
         role: "assistant",
-        content: getAIResponse(message),
+        content: answer,
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, aiMsg]);
       setIsTyping(false);
-    }, 1500);
+    });
   };
 
   const handleReset = () => {
